@@ -1,6 +1,14 @@
 import * as React from 'react';
 import { useAppContext, useAppData } from './AppContext.js';
-import { getLinks, getMeta, getScripts, getTitle } from './routesConfig.js';
+import {
+  appHeadStart,
+  getLinks,
+  getMeta,
+  getPriorityMetaIdentities,
+  getScripts,
+  getTitle,
+  routeMetaStartName,
+} from './routesConfig.js';
 import type { AssetsManifest, RouteMatch, WindowContext } from './types.js';
 import getCurrentRoutePath from './utils/getCurrentRoutePath.js';
 
@@ -25,23 +33,39 @@ function useDocumentContext() {
 
 export const DocumentContextProvider = Context.Provider;
 
-interface MetaProps extends React.HTMLAttributes<HTMLMetaElement>{
-  MetaElement?: React.ComponentType<React.HTMLAttributes<HTMLMetaElement>>;
+interface MetaElementProps extends React.MetaHTMLAttributes<HTMLMetaElement> {
+  /** Forward this attribute when customizing how a route meta tag is rendered. */
+  'data-route-meta'?: boolean;
 }
 
-export type MetaType = (props: MetaProps) => JSX.Element;
+interface MetaProps extends React.HTMLAttributes<HTMLMetaElement>{
+  MetaElement?: React.ComponentType<MetaElementProps>;
+}
+
+export type MetaType = (props: MetaProps) => React.ReactElement;
 
 export const Meta: MetaType = (props: MetaProps) => {
   const { matches, loaderData } = useAppContext();
   const meta = getMeta(matches, loaderData);
   const {
     MetaElement = 'meta',
+    ...rest
   } = props;
+  const isReact19 = React.version.startsWith('19.');
+  const customMeta = MetaElement !== 'meta';
+  const useInlineMetaBounds = isReact19 && customMeta;
+  // React 19 keeps ordinary meta in order but can place charset and viewport first.
+  const identities = useInlineMetaBounds ? getPriorityMetaIdentities(meta, rest) : undefined;
+  const routeMetaMarker = isReact19 ? { 'data-route-meta': true } : {};
+  const count = meta.length.toString();
 
   return (
     <>
-      {meta.map(item => <MetaElement key={item.name} {...props} {...item} />)}
-      <MetaElement {...props} name="ice-meta-count" content={meta.length.toString()} />
+      {customMeta && <meta name={routeMetaStartName} content="" />}
+      {useInlineMetaBounds && <template data-ice-route-meta-start="" />}
+      {meta.map(item => <MetaElement key={item.name} {...rest} {...item} {...routeMetaMarker} />)}
+      {useInlineMetaBounds && <template data-ice-route-meta-end="" />}
+      <meta name="ice-meta-count" content={count} data-route-meta-identities={identities} />
     </>
   );
 };
@@ -50,7 +74,7 @@ interface TitleProps extends React.HTMLAttributes<HTMLTitleElement>{
   TitleElement?: React.ComponentType<React.HTMLAttributes<HTMLTitleElement>>;
 }
 
-export type TitleType = (props: TitleProps) => JSX.Element;
+export type TitleType = (props: TitleProps) => React.ReactElement;
 
 export const Title: TitleType = (props: TitleProps) => {
   const { matches, loaderData } = useAppContext();
@@ -69,7 +93,7 @@ interface LinksProps extends React.LinkHTMLAttributes<HTMLLinkElement>{
   LinkElement?: React.ComponentType<React.LinkHTMLAttributes<HTMLLinkElement>>;
 }
 
-export type LinksType = (props: LinksProps) => JSX.Element;
+export type LinksType = (props: LinksProps) => React.ReactElement;
 
 export const Links: LinksType = (props: LinksProps) => {
   const { loaderData, matches, assetsManifest } = useAppContext();
@@ -107,7 +131,7 @@ interface ScriptsProps extends React.ScriptHTMLAttributes<HTMLScriptElement>{
   ScriptElement?: React.ComponentType<React.ScriptHTMLAttributes<HTMLScriptElement>> | string;
 }
 
-export type ScriptsType = (props: ScriptsProps) => JSX.Element;
+export type ScriptsType = (props: ScriptsProps) => React.ReactElement;
 
 export const Scripts: ScriptsType = (props: ScriptsProps) => {
   const { loaderData, matches, assetsManifest } = useAppContext();
@@ -178,7 +202,7 @@ interface DataProps {
   ScriptElement?: React.ComponentType<React.ScriptHTMLAttributes<HTMLScriptElement>> | string;
 }
 
-export type DataType = (props: DataProps) => JSX.Element;
+export type DataType = (props: DataProps) => React.ReactElement;
 
 // use app context separately
 export const Data: DataType = (props: DataProps) => {
@@ -215,22 +239,26 @@ export const Data: DataType = (props: DataProps) => {
 /**
  * Flag of first chunk cache.
  */
-export type FirstChunkCacheType = () => JSX.Element;
+export type FirstChunkCacheType = () => React.ReactElement;
 
 export const FirstChunkCache: FirstChunkCacheType = () => {
   return <div dangerouslySetInnerHTML={{ __html: '<!--fcc-->' }} />;
 };
 
-export type MainType = (props: React.HTMLAttributes<HTMLDivElement>) => JSX.Element;
+export type MainType = (props: React.HTMLAttributes<HTMLDivElement>) => React.ReactElement;
 
 export const Main: MainType = (props: React.HTMLAttributes<HTMLDivElement>) => {
   const { main } = useDocumentContext();
   const { appConfig } = useAppContext();
+  const hasHoistedAppHead = main && React.version.startsWith('19.');
 
   return (
-    <div id={appConfig.app.rootId} {...props}>
-      {main}
-    </div>
+    <>
+      {hasHoistedAppHead && <meta name={appHeadStart} content="" />}
+      <div id={appConfig.app.rootId} {...props}>
+        {main}
+      </div>
+    </>
   );
 };
 

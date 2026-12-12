@@ -132,7 +132,7 @@ function dispatchSuspenseEvent(event: string, id: string) {
 const DISPATCH_SUSPENSE_EVENT_STRING = dispatchSuspenseEvent.toString();
 
 export function withSuspense(Component) {
-  return (props: SuspenseProps) => {
+  return (props: SuspenseProps): React.ReactElement => {
     const { fallback, id, ...componentProps } = props;
 
 

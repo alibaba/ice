@@ -34,20 +34,10 @@ describe('createElement', () => {
   });
 
   it('should work with onDisappear', () => {
-    const func = () => {
-      expect(disappearFun).toHaveBeenCalled();
-    };
-    let disappearFun = vi.spyOn({
-      func: func,
-    }, 'func');
-    const str = 'hello world';
-    render(createElement(
-      'div',
-      {
-        onDisappear: func,
-      },
-      str,
-    ));
+    const onDisappear = vi.fn();
+    const { container } = render(createElement('div', { onDisappear }, 'hello world'));
+    container.firstElementChild.dispatchEvent(new CustomEvent('disappear'));
+    expect(onDisappear).toHaveBeenCalledTimes(1);
   });
 
   it('component should not work with onAppear', () => {

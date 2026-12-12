@@ -17,7 +17,7 @@ export const useActive = () => {
   return data?.active;
 };
 
-export default function Activity({ mode, children }: ActivityProps) {
+export default function Activity({ mode, children }: ActivityProps): React.ReactElement {
   const active = mode === 'visible';
   return (
     <ActivityProvider value={{

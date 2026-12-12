@@ -4,6 +4,14 @@
   "description": "Runtime module for ice.js",
   "type": "module",
   "types": "./esm/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "jsx-runtime": ["./esm/jsx-runtime.d.ts"],
+      "jsx-dev-runtime": ["./esm/jsx-dev-runtime.d.ts"],
+      "react/jsx-runtime": ["./esm/jsx-runtime.d.ts"],
+      "react/jsx-dev-runtime": ["./esm/jsx-dev-runtime.d.ts"]
+    }
+  },
   "main": "./esm/index.js",
   "exports": {
     ".": "./esm/index.js",
@@ -63,8 +71,8 @@
     "semver": "^7.4.0"
   },
   "peerDependencies": {
-    "react": "^18.1.0",
-    "react-dom": "^18.1.0"
+    "react": "^18.1.0 || ^19.0.0",
+    "react-dom": "^18.1.0 || ^19.0.0"
   },
   "publishConfig": {
     "access": "public"

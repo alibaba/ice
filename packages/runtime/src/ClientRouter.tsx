@@ -23,7 +23,7 @@ function createRouterHistory(history: History, router: Router) {
 }
 
 let router: Router = null;
-function ClientRouter(props: ClientAppRouterProps) {
+function ClientRouter(props: ClientAppRouterProps): React.ReactElement {
   const { Component, routerContext } = props;
   const { revalidate } = useAppContext();
 

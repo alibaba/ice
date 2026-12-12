@@ -69,7 +69,7 @@ export function WrapRouteComponent(options: {
   routeId: string;
   isLayout?: boolean;
   routeExports: ComponentModule;
-}) {
+}): React.ReactElement {
   const { routeId, isLayout, routeExports } = options;
   const { RouteWrappers } = useAppContext();
   return (
@@ -79,7 +79,7 @@ export function WrapRouteComponent(options: {
   );
 }
 
-export function RouteComponent({ id }: { id: string }) {
+export function RouteComponent({ id }: { id: string }): React.ReactElement {
   // get current route component from latest routeModules
   const { routeModules } = useAppContext();
   const { Component } = routeModules[id] || {};
@@ -103,11 +103,11 @@ function ErrorComponentWithRouter() {
   return <></>;
 }
 
-export function RouteErrorComponent() {
+export function RouteErrorComponent(): React.ReactElement {
   return process.env.ICE_CORE_ROUTER === 'true' ? <ErrorComponentWithRouter /> : <></>;
 }
 
-export function Await(props: AwaitProps & { fallback: React.ReactNode }) {
+export function Await(props: AwaitProps & { fallback: React.ReactNode }): React.ReactElement {
   return process.env.ICE_CORE_ROUTER === 'true' ? (
     <Suspense fallback={props.fallback}>
       <ReactRouterAwait

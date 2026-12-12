@@ -155,16 +155,19 @@ describe('routes', () => {
   });
 
   it('load async route', async () => {
-    const { data: deferredResult } = await createRouteLoader({
-      routeId: 'home',
-      module: InfoItem,
-    })();
-
-    const data = await deferredResult.data;
-
-    expect(data).toStrictEqual({
-      type: 'getAsyncData',
-    });
+    // Deferred loaders require the full router even when this test runs alone.
+    const previousRouter = process.env.ICE_CORE_ROUTER;
+    process.env.ICE_CORE_ROUTER = 'true';
+    try {
+      const { data: deferredResult } = await createRouteLoader({
+        routeId: 'home',
+        module: InfoItem,
+      })();
+      expect(await deferredResult.data).toStrictEqual({ type: 'getAsyncData' });
+    } finally {
+      if (previousRouter === undefined) delete process.env.ICE_CORE_ROUTER;
+      else process.env.ICE_CORE_ROUTER = previousRouter;
+    }
   });
 
   it('load route data for SSG', async () => {

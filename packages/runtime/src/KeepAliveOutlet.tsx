@@ -19,7 +19,7 @@ interface OutletProps {
 
 const OUTLET_LIMIT = 5;
 
-export default function KeepAliveOutlet(props: OutletProps) {
+export default function KeepAliveOutlet(props: OutletProps): React.ReactElement {
   if (!Activity) {
     throw new Error('`<KeepAliveOutlet />` now requires react experimental version. Please install it first.');
   }

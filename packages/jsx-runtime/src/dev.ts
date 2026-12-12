@@ -1,6 +1,9 @@
+import type { Fragment as ReactFragment } from 'react';
 // @ts-ignore
-import { jsxDEV as _jsxDEV, Fragment } from 'react/jsx-dev-runtime';
+import { jsxDEV as _jsxDEV, Fragment as RuntimeFragment } from 'react/jsx-dev-runtime';
 import { hijackElementProps } from './style.js';
+
+const Fragment: typeof ReactFragment = RuntimeFragment;
 
 /**
  * @param {*} type

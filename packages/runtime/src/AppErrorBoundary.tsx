@@ -21,7 +21,7 @@ export default class AppErrorBoundary extends React.Component<Props, State> {
     console.error('AppErrorBoundary', error, errorInfo);
   }
 
-  public render() {
+  public render(): React.ReactNode {
     if (this.state.error) {
       // TODO: Show the error message and the error stack.
       return <h1>Something went wrong.</h1>;

@@ -26,7 +26,7 @@ function createServerRoutes(routes: RouteObject[]) {
   });
 }
 
-function ServerRouter(props: ServerAppRouterProps) {
+function ServerRouter(props: ServerAppRouterProps): React.ReactElement {
   const { routerContext, routes } = props;
   // Server router only be called once.
   const router = createStaticRouter(createServerRoutes(routes), routerContext);

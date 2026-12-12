@@ -5,6 +5,7 @@
   "files": [
     "esm",
     "dist",
+    "types/*.d.ts",
     "jsx-dev-runtime.js",
     "jsx-runtime.js"
   ],
@@ -12,10 +13,22 @@
   "main": "./esm/index.js",
   "module": "./esm/index.js",
   "types": "./esm/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "jsx-runtime": ["./types/jsx-runtime.d.ts"],
+      "jsx-dev-runtime": ["./types/jsx-dev-runtime.d.ts"]
+    }
+  },
   "exports": {
     ".": "./esm/index.js",
-    "./jsx-dev-runtime": "./esm/dev.js",
-    "./jsx-runtime": "./esm/prod.js"
+    "./jsx-dev-runtime": {
+      "types": "./types/jsx-dev-runtime.d.ts",
+      "default": "./esm/dev.js"
+    },
+    "./jsx-runtime": {
+      "types": "./types/jsx-runtime.d.ts",
+      "default": "./esm/prod.js"
+    }
   },
   "sideEffects": [
     "dist/*",
@@ -46,7 +59,7 @@
     "react-dom": "^18.0.0"
   },
   "peerDependencies": {
-    "react": "^16 || ^17 || ^18"
+    "react": "^16 || ^17 || ^18 || ^19"
   },
   "license": "MIT",
   "publishConfig": {
