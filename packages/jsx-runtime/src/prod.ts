@@ -1,6 +1,9 @@
+import type { Fragment as ReactFragment } from 'react';
 // @ts-ignore
-import { jsx as _jsx, jsxs as _jsxs, Fragment } from 'react/jsx-runtime';
+import { jsx as _jsx, jsxs as _jsxs, Fragment as RuntimeFragment } from 'react/jsx-runtime';
 import { hijackElementProps } from './style.js';
+
+const Fragment: typeof ReactFragment = RuntimeFragment;
 
 /**
  * https://github.com/reactjs/rfcs/pull/107

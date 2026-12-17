@@ -9,6 +9,7 @@ import RefreshPlugin from '@ice/bundles/esm/plugin-refresh.js';
 import getSplitChunks, { getFrameworkBundles } from './splitChunks.js';
 import getAssetsRule from './assetsRule.js';
 import getCssRules from './cssRules.js';
+import AssetsManifestPlugin from './assetsManifest.js';
 
 interface GetRspackConfigOptions {
   rootDir: string;
@@ -289,6 +290,7 @@ const getConfig: GetConfig = async (options) => {
       ...plugins,
       // Unplugin should be compatible with rspack.
       ...compilerWebpackPlugins,
+      assetsManifest && new AssetsManifestPlugin(),
       isDev && fastRefresh && new RefreshPlugin(),
       new DefinePlugin(getDefineVars(define, runtimeDefineVars, getExpandedEnvs)),
       new ProvidePlugin({

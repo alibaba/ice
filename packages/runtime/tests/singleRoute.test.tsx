@@ -5,6 +5,7 @@ import {
   useRoutes,
   Router,
   createHistory,
+  matchPath,
   matchRoutes,
   Link,
   useParams,
@@ -13,7 +14,39 @@ import {
   useNavigate,
 } from '../src/singleRouter';
 
+describe('single route path matching', () => {
+  it.each([
+    ['', '/', '/'],
+    ['/', '////', '/'],
+    ['*', '/', '/'],
+    ['///docs///', '/Docs///', '/Docs'],
+    ['docs/*', '/docs/', '/docs'],
+    ['docs*', '/docs', '/docs'],
+    ['docs*/', '/docs*/', '/docs*'],
+  ])('matches "%s" against "%s" without changing the matched pathname', (pattern, pathname, pathnameBase) => {
+    expect(matchPath(pattern, pathname)).toMatchObject({ pathname, pathnameBase });
+  });
+
+  it('preserves interior slashes and removes only the trailing slashes', () => {
+    const path = `/docs${'/'.repeat(4096)}intro`;
+    expect(matchPath(`${path}//*`, `${path}///`)?.pathnameBase).toBe(path);
+    expect(matchPath(path, '/docs/intro')).toBeNull();
+  });
+
+  it('keeps segment boundaries for partial matches', () => {
+    const pattern = { path: 'docs/*', end: false };
+    expect(matchPath(pattern, '/docs/intro')?.pathnameBase).toBe('/docs');
+    expect(matchPath(pattern, '/docs-preview')).toBeNull();
+  });
+});
+
 describe('route with layout', () => {
+  it('keeps the root and child bases when a basename and trailing slashes are present', () => {
+    const routes = [{ path: '/', children: [{ path: 'docs/' }] }];
+    const matches = matchRoutes(routes, '/app/docs///', '/app');
+    expect(matches.map(match => match.pathnameBase)).toEqual(['/', '/docs']);
+  });
+
   it('basic layout', () => {
     const routes = [
       {

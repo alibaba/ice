@@ -14,9 +14,15 @@ describe('routes config', () => {
     documentSpy = vi.spyOn(global, 'document', 'get');
     documentSpy.mockImplementation(() => ({
       head: {
-        querySelector: () => ({
-          content: '',
-        }),
+        querySelectorAll: () => [],
+        querySelector: (selector) => {
+          if (selector !== 'meta[name=ice-meta-count]') return null;
+          return {
+            content: '',
+            getAttribute: () => null,
+            removeAttribute: () => {},
+          };
+        },
         insertBefore: (tag) => {
           insertTags.push(tag);
         },

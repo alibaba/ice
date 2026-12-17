@@ -37,11 +37,11 @@ export function dynamic<P = {}>(loader: Loader<P>, option?: DynamicOptions) {
   const Fallback = fallback;
 
   if (!ssr && isServer) {
-    return () => <Fallback />;
+    return (): React.ReactElement => <Fallback />;
   }
 
   const LazyComp = lazy(() => realLoader().then(convertModule));
-  return (props) => {
+  return (props): React.ReactElement => {
     const hasMounted = useMounted();
 
     return ssr || hasMounted ? (

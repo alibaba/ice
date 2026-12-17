@@ -11,6 +11,7 @@ import { setHistory } from './history.js';
 import Runtime from './runtime.js';
 import { getAppData } from './appData.js';
 import { getRoutesPath, loadRouteModule } from './routes.js';
+import { prepareDocumentForHydration } from './routesConfig.js';
 import type { RouteLoaderOptions } from './routes.js';
 import getRequestContext from './requestContext.js';
 import getAppConfig from './appConfig.js';
@@ -122,6 +123,9 @@ export default async function runClientApp(options: RunClientAppOptions) {
       };
       if (appConfig?.app?.onBeforeHydrate) {
         appConfig?.app?.onBeforeHydrate();
+      }
+      if (React.version.startsWith('19.')) {
+        prepareDocumentForHydration(container);
       }
       return ReactDOM.hydrateRoot(container, element, hydrateOptions);
     });

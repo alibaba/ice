@@ -47,3 +47,16 @@ jobs:
           CI: true
           ACCESS_KEY_ID: ${{ secrets.ACCESS_KEY_ID }}
           ACCESS_KEY_SECRET: ${{ secrets.ACCESS_KEY_SECRET }}
+      - name: Test packaged Web builds with React 18 and 19
+        if: matrix.os == 'ubuntu-latest' && matrix.node-version == '18.x'
+        run: |
+          packages_dir="$(mktemp -d "$RUNNER_TEMP/ice-react-packages.XXXXXX")"
+          trap 'rm -rf "$packages_dir"' EXIT
+          for package in ice runtime jsx-runtime rspack-config; do
+            pnpm --dir "packages/$package" pack --pack-destination "$packages_dir"
+          done
+          node packages/jsx-runtime/tests/check-import-source.mjs "$packages_dir"
+          export PUPPETEER_EXECUTABLE_PATH="$(command -v google-chrome || true)"
+          for react_version in 18.2.0 19.3.1; do
+            REACT_VERSION="$react_version" node scripts/test-react-compat.mjs "$packages_dir"
+          done

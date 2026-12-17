@@ -1,11 +1,12 @@
 /**
- * Notice: Don't write any top level expressions in this file because it may cause esm loaded cache.
+ * The CLI imports this before setting NODE_ENV. Keep the module free of React
+ * imports so React and its renderers load with the same environment.
  */
+import { matchRoutes as originMatchRoutes } from '@remix-run/router';
 import type { Location } from 'history';
 import type { RouteObject } from 'react-router-dom';
-import { matchRoutes as originMatchRoutes } from 'react-router-dom';
 import type { RouteItem, RouteMatch } from './types.js';
-import { matchRoutes as matchRoutesSingle } from './singleRouter.js';
+import { matchRoutes as matchRoutesSingle } from './singleRouterMatcher.js';
 
 export default function matchRoutes(
   routes: unknown[],
