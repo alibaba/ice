@@ -56,11 +56,11 @@
   "dependencies": {
     "@ice/jsx-runtime": "^0.3.1",
     "@ice/shared": "^1.1.0",
-    "@remix-run/router": "1.14.2",
+    "@remix-run/router": "1.23.4",
     "abortcontroller-polyfill": "1.7.5",
     "history": "^5.3.0",
-    "react-router-dom": "6.21.3",
-    "semver": "^7.4.0"
+    "react-router-dom": "6.30.6",
+    "semver": "^7.8.6"
   },
   "peerDependencies": {
     "react": "^18.1.0",
