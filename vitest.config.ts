@@ -20,6 +20,7 @@ export default defineConfig({
     ],
   },
   test: {
+    setupFiles: ['./tests/utils/setupDOM.ts'],
     deps: {
       // Let vi.resetModules reset router contexts between server rendering and hydration.
       inline: [/react-router/],
