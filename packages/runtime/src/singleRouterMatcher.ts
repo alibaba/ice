@@ -62,16 +62,19 @@ const flattenRoutes = (
   return branches;
 };
 
+function normalizePathname(pathname: string) {
+  // Scan from the end so an interior run of slashes is never retried as a suffix.
+  let end = pathname.length;
+  while (end > 0 && pathname[end - 1] === '/') end--;
+  return pathname.slice(0, end).replace(/^\/*/, '/');
+}
+
 function compilePath(
   path: string,
   end = true,
 ) {
-  let regexpSource =
-    `^${
-    path
-      .replace(/\/*\*?$/, '') // Ignore trailing / and /*, we'll handle it below
-      .replace(/^\/*/, '/') // Make sure it has a leading /
-      .replace(/[\\.*+^${}|()[\]]/g, '\\$&')}`; // Escape special regex chars;
+  const base = normalizePathname(path.endsWith('*') ? path.slice(0, -1) : path);
+  let regexpSource = `^${base.replace(/[\\.*+^${}|()[\]]/g, '\\$&')}`;
 
   if (end) {
     // When matching to the end, ignore trailing slashes
@@ -103,19 +106,16 @@ export function matchPath(
   let match = pathname.match(matcher as RegExp);
   if (!match) return null;
 
-  let matchedPathname = match[0];
-  let pathnameBase = matchedPathname.replace(/(.)\/+$/, '$1');
+  const matchedPathname = match[0];
 
   return {
     // Params is not supported yet in single route mode.
     params: {},
     pathname: matchedPathname,
-    pathnameBase,
+    pathnameBase: normalizePathname(matchedPathname),
     pattern,
   };
 }
-
-const normalizePathname = (pathname: string): string => pathname.replace(/\/+$/, '').replace(/^\/*/, '/');
 
 const matchRouteBranch = (branch: RouteBranch, pathname: string) => {
   let { routesMeta } = branch;
